@@ -3,8 +3,8 @@ Kasus 2: Seleksi Beasiswa UKT
 Mata Kuliah Kecerdasan Buatan - S1 Data Sains - Semester Ganjil 2026/2027
 ======================================================================
 
-Kelompok : [isi nomor kelompok]
-Kelas    : [isi kelas]
+Kelompok :  8 
+Kelas    : DS-05-02
 Anggota  :
   1. Andeshyta Sugiharto          - 108102500046
   2. Nadya Rahmawati              - 108102530009
