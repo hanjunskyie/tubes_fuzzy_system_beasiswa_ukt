@@ -45,7 +45,7 @@ Data diurutkan berdasarkan:
 ## Cara Menjalankan
 
 ### Di Google Colab
-1. Buka `Tubes_AI_Kelompok.ipynb` di Google Colab.
+1. Buka `Tubes_AI_Kelompok_8.ipynb` di Google Colab.
 2. Jalankan sel dan unggah file `beasiswa_ukt.xlsx` saat diminta.
 3. Hasil top penerima akan ditampilkan dan disimpan ke `peringkat.xlsx`, disertai grafik fungsi keanggotaan, contoh *centroid*, dan grafik *top* penerima.
 
