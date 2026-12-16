@@ -12,83 +12,53 @@ Anggota  :
   2. Nadya Rahmawati              - 108102530009
   3. Reshanny Hanjun Anggraeni    - 108102530012
 
-----------------------------------------------------------------------
-1. ISI FOLDER
-----------------------------------------------------------------------
-  fuzzy_beasiswa.py   Program utama (baca data, fuzzification, inferensi,
-                      defuzzification, simpan output)
-  beasiswa_ukt.xlsx   Data input: 50 pendaftar (ID, IPK, Penghasilan
-                      orang tua dalam juta rupiah/bulan)
-  peringkat.xlsx      Output: 10 pendaftar terbaik (dibuat otomatis
-                      setiap program dijalankan)
-  Readme.txt          Petunjuk ini
+# Sistem Seleksi Beasiswa UKT — Metode Fuzzy Mamdani
 
-----------------------------------------------------------------------
-2. KEBUTUHAN
-----------------------------------------------------------------------
-  - Python 3.8 atau lebih baru
-  - Library: pandas dan openpyxl (hanya untuk membaca/menulis file Excel)
+Implementasi sistem pendukung keputusan seleksi penerima beasiswa UKT menggunakan **Logika Fuzzy Mamdani** berbasis Python (`Tubes_AI_Kelompok.ipynb`). Seluruh proses inti—*fuzzification*, *inference* (AND = `min`, agregasi = `max`), dan *defuzzification* (metode *centroid*)—diimplementasikan secara mandiri tanpa pustaka fuzzy eksternal.
 
-  Instalasi library:
-      pip install pandas openpyxl
+## Variabel & Aturan Fuzzy
 
-  Catatan: program TIDAK memakai library fuzzy (scikit-fuzzy, simpful,
-  dsb). Fuzzification, inferensi, dan defuzzification ditulis sendiri.
+### Input
+1. **IPK** (semesta `[0.0, 4.0]`):
+   - `Rendah`: trapesium `(0.0, 0.0, 2.75, 3.30)`
+   - `Cukup`: segitiga `(2.75, 3.30, 3.85)`
+   - `Tinggi`: trapesium `(3.30, 3.85, 4.0, 4.0)`
+2. **Penghasilan Orang Tua** (juta Rp/bulan, semesta `[0.0, 25.0]`):
+   - `Rendah`: trapesium `(0.0, 0.0, 2.0, 5.0)`
+   - `Menengah`: segitiga `(2.0, 5.0, 9.0)`
+   - `Tinggi`: segitiga `(5.0, 9.0, 13.0)`
+   - `SangatTinggi`: trapesium `(9.0, 13.0, 25.0, 25.0)`
 
-----------------------------------------------------------------------
-3. CARA MENJALANKAN
-----------------------------------------------------------------------
-  1. Letakkan fuzzy_beasiswa.py dan beasiswa_ukt.xlsx pada folder yang
-     sama.
-  2. Buka terminal / Command Prompt pada folder tersebut.
-  3. Jalankan perintah:
-         python fuzzy_beasiswa.py
-  4. Program menampilkan 10 data terbaik di layar dan menyimpannya ke
-     peringkat.xlsx pada folder yang sama.
+### Output
+- **Skor Kelayakan** (semesta `[0, 100]`, semakin besar semakin layak):
+  - `Rendah`: trapesium `(0, 0, 10, 30)`
+  - `Sedang`: segitiga `(10, 35, 60)`
+  - `Tinggi`: segitiga `(40, 65, 90)`
+  - `SangatTinggi`: trapesium `(70, 90, 100, 100)`
 
-  Menjalankan di Google Colab:
-  1. Unggah beasiswa_ukt.xlsx ke Colab (ikon folder di panel kiri, atau
-     jalankan: from google.colab import files; files.upload()).
-  2. Salin seluruh isi fuzzy_beasiswa.py ke satu sel kode, lalu jalankan.
-  3. Unduh hasil dengan: files.download("peringkat.xlsx")
+### Kriteria Perangkingan
+Data diurutkan berdasarkan:
+1. **Skor defuzzification** tertinggi (toleransi selisih `< 1e-6` dianggap sama)
+2. **Penghasilan orang tua** terendah (`ascending=True`)
+3. **IPK** tertinggi (`ascending=False`)
 
-----------------------------------------------------------------------
-4. RINGKASAN METODE
-----------------------------------------------------------------------
-  Model            : Mamdani
-  Input            : IPK dan Penghasilan orang tua (juta rupiah/bulan)
-  Output           : Skor kelayakan 0-100 (makin besar makin layak)
-  Nilai linguistik : IPK            -> Rendah, Cukup, Tinggi
-                     Penghasilan    -> Rendah, Menengah, Tinggi,
-                                       SangatTinggi
-                     Kelayakan      -> Rendah, Sedang, Tinggi, SangatTinggi
-  Fungsi anggota   : Segitiga dan trapesium
-  Rule             : 12 aturan IF-THEN (semua kombinasi IPK x Penghasilan)
-  Operator AND     : min
-  Agregasi rule    : max
-  Defuzzification  : Centroid (integrasi numerik, langkah 0,05 pada
-                     semesta 0-100)
+## Cara Menjalankan
 
-----------------------------------------------------------------------
-5. FUNGSI PADA PROGRAM
-----------------------------------------------------------------------
-  baca_data()        Membaca data dari file Excel
-  fuzzifikasi()      Mengubah nilai crisp menjadi derajat keanggotaan
-  inferensi()        Menghitung kekuatan tiap aturan (Mamdani)
-  defuzzifikasi()    Menghitung skor dengan metode centroid
-  simpan_output()    Menyimpan 10 data terbaik ke peringkat.xlsx
-  Fungsi bantu       trapesium(), segitiga(), derajat(), hitung_skor(),
-                     urutkan(), main()
+### Di Google Colab
+1. Buka `Tubes_AI_Kelompok.ipynb` di Google Colab.
+2. Jalankan sel dan unggah file `beasiswa_ukt.xlsx` saat diminta.
+3. Hasil top penerima akan ditampilkan dan disimpan ke `peringkat.xlsx`, disertai grafik fungsi keanggotaan, contoh *centroid*, dan grafik *top* penerima.
 
-----------------------------------------------------------------------
-6. ATURAN PENGURUTAN
-----------------------------------------------------------------------
-  Data diurutkan dari skor terbesar. Jika skor sama (selisih < 0,000001):
-    1) penghasilan orang tua yang lebih kecil didahulukan,
-    2) kemudian IPK yang lebih tinggi.
+### Di Lokal (Jupyter / VS Code)
+Pastikan dependensi terpasang:
+```bash
+pip install pandas numpy matplotlib openpyxl
+```
+*(Catatan: jika dijalankan di luar Colab, hapus atau beri komentar pada bagian `from google.colab import files; files.upload()` agar tidak error).*
 
-----------------------------------------------------------------------
-7. FORMAT OUTPUT (peringkat.xlsx)
-----------------------------------------------------------------------
-  Peringkat | ID | IPK | Penghasilan orang tua (juta rupiah/bulan) |
-  Skor (hasil defuzzification)
+## Visualisasi yang Dihasilkan
+- Kurva fungsi keanggotaan **IPK** (`mf_ipk.png`)
+- Kurva fungsi keanggotaan **Penghasilan Orang Tua** (`mf_penghasilan.png`)
+- Kurva fungsi keanggotaan **Kelayakan** (`mf_kelayakan.png`)
+- Ilustrasi agregasi & titik *centroid* $z^*$ (`centroid_m03.png`)
+- Grafik batang penerima terbaik (`top_10_beasiswa.png`)
